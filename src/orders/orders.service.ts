@@ -963,15 +963,14 @@ export class OrdersService {
       );
     }
 
-    const startUtc = zonedTimeToUtc(`${startDate}T00:00:00.000`, this.peruTz);
-
-    const endStartUtc = zonedTimeToUtc(`${endDate}T00:00:00.000`, this.peruTz);
+    const startUtc = new Date(`${startDate}T00:00:00.000Z`);
+    const endStartUtc = new Date(`${endDate}T00:00:00.000Z`);
     const endNextDayUtc = new Date(endStartUtc);
     endNextDayUtc.setUTCDate(endNextDayUtc.getUTCDate() + 1);
 
     const orders = await this.prisma.order.findMany({
       where: {
-        createdAt: {
+        scheduledFor: {
           gte: startUtc,
           lt: endNextDayUtc,
         },
@@ -1013,7 +1012,9 @@ export class OrdersService {
       );
     }
 
-    const { startUtc, nextDayUtc } = this.getPeruDayRangeUtc(date);
+    const startUtc = new Date(`${date}T00:00:00.000Z`);
+    const nextDayUtc = new Date(startUtc);
+    nextDayUtc.setUTCDate(nextDayUtc.getUTCDate() + 1);
 
     const allowedSortFields = new Set<
       keyof Prisma.OrderOrderByWithRelationInput
@@ -1040,7 +1041,7 @@ export class OrdersService {
     const qAsNumber = Number(q);
 
     const where: Prisma.OrderWhereInput = {
-      createdAt: {
+      scheduledFor: {
         gte: startUtc,
         lt: nextDayUtc,
       },
