@@ -448,6 +448,7 @@ export class OrdersService {
       keyof Prisma.OrderOrderByWithRelationInput
     >([
       'id',
+      'scheduledFor',
       'createdAt',
       'updatedAt',
       'totalAmount',
@@ -460,7 +461,7 @@ export class OrdersService {
       sortBy as keyof Prisma.OrderOrderByWithRelationInput,
     )
       ? sortBy
-      : 'createdAt';
+      : 'scheduledFor';
 
     const orderBy = this.pagination.buildOrderBy(safeSortBy, order);
 
