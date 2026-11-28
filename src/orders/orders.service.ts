@@ -540,17 +540,9 @@ export class OrdersService {
       throw new NotFoundException(`Orden con ID ${id} no encontrada`);
     }
 
-    const nowPeruDate = formatInTimeZone(new Date(), this.peruTz, 'yyyy-MM-dd');
-
     const scheduledFor = dto.scheduledFor
       ? this.normalizeToPeruDate(dto.scheduledFor)
       : undefined;
-
-    if (scheduledFor && scheduledFor < nowPeruDate) {
-      throw new BadRequestException(
-        'No se pueden programar pedidos para fechas pasadas.',
-      );
-    }
 
     if (scheduledFor) {
       const conflictingOrder = await this.prisma.order.findFirst({
