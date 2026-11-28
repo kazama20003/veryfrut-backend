@@ -521,27 +521,26 @@ export class OrdersService {
   }
 
   // ---------------------------------------------------------------------------
-  // UPDATE (MISMO DÍA – HORA PERÚ)
+  // UPDATE
   // ---------------------------------------------------------------------------
-  async update(id: number, dto: UpdateOrderDto): Promise<OrderWithPeru> {
+  async update(
+    id: number,
+    dto: UpdateOrderDto,
+    userRole?: string,
+  ): Promise<OrderWithPeru> {
+    if (userRole?.toLowerCase() !== 'admin') {
+      throw new ForbiddenException(
+        'Solo los administradores pueden editar pedidos.',
+      );
+    }
+
     const existingOrder = await this.prisma.order.findUnique({ where: { id } });
 
     if (!existingOrder) {
       throw new NotFoundException(`Orden con ID ${id} no encontrada`);
     }
 
-    const createdPeruDate = formatInTimeZone(
-      existingOrder.createdAt,
-      this.peruTz,
-      'yyyy-MM-dd',
-    );
     const nowPeruDate = formatInTimeZone(new Date(), this.peruTz, 'yyyy-MM-dd');
-
-    if (createdPeruDate !== nowPeruDate) {
-      throw new BadRequestException(
-        'La orden solo puede modificarse el mismo día de su creación (hora Perú).',
-      );
-    }
 
     const scheduledFor = dto.scheduledFor
       ? this.normalizeToPeruDate(dto.scheduledFor)

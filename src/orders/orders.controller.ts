@@ -110,8 +110,13 @@ export class OrdersController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateOrderDto: UpdateOrderDto) {
-    return this.ordersService.update(+id, updateOrderDto);
+  @UseGuards(JwtAuthGuard)
+  update(
+    @Param('id') id: string,
+    @Body() updateOrderDto: UpdateOrderDto,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.ordersService.update(+id, updateOrderDto, req.user?.role);
   }
 
   @Delete(':id')
