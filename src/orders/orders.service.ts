@@ -113,7 +113,7 @@ type WithData<T> = { data: T[] };
 export class OrdersService {
   private readonly peruTz = 'America/Lima';
   private readonly orderOpeningTime = '06:00';
-  private readonly orderClosingTime = '21:30';
+  private readonly orderClosingTime = '21:00';
 
   constructor(
     private readonly prisma: PrismaService,
@@ -528,12 +528,9 @@ export class OrdersService {
     id: number,
     dto: UpdateOrderDto,
     userRole?: string,
+    requesterId?: number | string,
   ): Promise<OrderWithPeru> {
-    if (userRole?.toLowerCase() !== 'admin') {
-      throw new ForbiddenException(
-        'Solo los administradores pueden editar pedidos.',
-      );
-    }
+    const isAdmin = userRole?.toLowerCase() === 'admin';
 
     const existingOrder = await this.prisma.order.findUnique({ where: { id } });
 
@@ -541,7 +538,32 @@ export class OrdersService {
       throw new NotFoundException(`Orden con ID ${id} no encontrada`);
     }
 
-    const scheduledFor = dto.scheduledFor
+    if (!isAdmin) {
+      if (!requesterId || existingOrder.userId !== Number(requesterId)) {
+        throw new ForbiddenException('No puedes editar este pedido.');
+      }
+
+      this.ensureOrderWindowIsOpen();
+
+      const createdPeruDate = formatInTimeZone(
+        existingOrder.createdAt,
+        this.peruTz,
+        'yyyy-MM-dd',
+      );
+      const todayPeruDate = formatInTimeZone(
+        new Date(),
+        this.peruTz,
+        'yyyy-MM-dd',
+      );
+
+      if (createdPeruDate !== todayPeruDate) {
+        throw new ForbiddenException(
+          'Solo puedes editar pedidos creados hoy.',
+        );
+      }
+    }
+
+    const scheduledFor = isAdmin && dto.scheduledFor
       ? this.normalizeToPeruDate(dto.scheduledFor)
       : undefined;
 

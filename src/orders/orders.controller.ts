@@ -116,7 +116,12 @@ export class OrdersController {
     @Body() updateOrderDto: UpdateOrderDto,
     @Req() req: AuthenticatedRequest,
   ) {
-    return this.ordersService.update(+id, updateOrderDto, req.user?.role);
+    return this.ordersService.update(
+      +id,
+      updateOrderDto,
+      req.user?.role,
+      req.user?.sub ?? req.user?.id,
+    );
   }
 
   @Delete(':id')
