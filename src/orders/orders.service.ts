@@ -113,7 +113,7 @@ type WithData<T> = { data: T[] };
 export class OrdersService {
   private readonly peruTz = 'America/Lima';
   private readonly orderOpeningTime = '06:00';
-  private readonly orderClosingTime = '21:00';
+  private readonly orderClosingTime = '21:30';
 
   constructor(
     private readonly prisma: PrismaService,
